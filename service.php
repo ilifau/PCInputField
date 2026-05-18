@@ -13,7 +13,7 @@
 // ini_set('display_errors', '1');
 // ini_set('log_errors', '1');
 
-chdir("../../../../../../../../"); // ILIAS 10: +1 Ebene wegen public/
+chdir("../../../../../../../../"); // 8 Ebenen bis ILIAS 11 root (public/ + 7 Plugin-Ebenen)
 
 // Client kontext setzen (wie in feed.php)
 if (isset($_GET["client_id"])) {
@@ -21,20 +21,16 @@ if (isset($_GET["client_id"])) {
     $cookie_path = dirname($_SERVER['PHP_SELF']);
     $cookie_path .= (!preg_match("/[\/|\\\\]$/", $cookie_path)) ? "/" : "";
     if ($cookie_path == "\\") { $cookie_path = '/'; }
-    // Domain leer lassen, um Probleme zu vermeiden (wie im Original)
     $cookie_domain = '';
     setcookie("ilClientId", $_GET["client_id"], 0, $cookie_path, $cookie_domain);
     $_COOKIE["ilClientId"] = $_GET["client_id"];
 }
 
-// Autoloader: ILIAS 10 (vendor/...) vs ILIAS 9 (libs/...)
-if (file_exists("vendor/composer/vendor/autoload.php")) {
-    require_once("vendor/composer/vendor/autoload.php");
-} elseif (file_exists("libs/composer/vendor/autoload.php")) {
-    require_once("libs/composer/vendor/autoload.php");
-} else {
-    require_once("Services/Init/classes/class.ilInitialisation.php");
-}
+// ILIAS 11: Bootstrap + Kontext vor initILIAS() (siehe feed.php / xapiproxy.php)
+require_once("artifacts/bootstrap_default.php");
+entry_point('ILIAS Legacy Initialisation Adapter');
+ilContext::init(ilContext::CONTEXT_WEB);
+
 ilInitialisation::initILIAS();
 
 require_once __DIR__ . "/classes/class.ilPCInputFieldService.php";
