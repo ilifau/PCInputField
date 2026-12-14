@@ -138,7 +138,7 @@ class ilPCInputFieldService
                 $context_type = $_GET['context_type'] ?? '';
                 $context_id   = $_GET['context_id'] ?? '';
                 
-                $DIC->logger()->root()->info('[PCInputField] sendInput SUCCESS - Saving to DB: context=' . $context_type . ':' . $context_id . ', field=' . $field_name . ', value=' . substr($sendObj->field_value, 0, 50));
+                $DIC->logger()->root()->info('[PCInputField] sendInput SUCCESS - Saving to DB: context=' . $context_type . ':' . $context_id . ', field=' . $field_name);
                 
                 $valObj = ilPCInputFieldValue::getByKeys($context_type, $context_id, $ilUser->getId(), $field_name, true);
                 $valObj->field_value = $sendObj->field_value;
