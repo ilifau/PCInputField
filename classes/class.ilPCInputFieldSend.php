@@ -169,7 +169,7 @@ class ilPCInputFieldSend
     // *** KI-BEWERTUNG INS FEEDBACK (nur wenn aktiviert) ***
     if ($this->field_ai_enabled) {
         global $DIC;
-        $DIC->logger()->root()->info('[PCInputField] KI-Bewertung wird gestartet für field_value: ' . substr($this->field_value, 0, 50));
+        $DIC->logger()->root()->info('[PCInputField] KI-Bewertung wird gestartet, Länge: ' . strlen((string)$this->field_value));
         
         require_once(dirname(__FILE__) . '/class.ilPCInputFieldAIRating.php');
         $ai_result = ilPCInputFieldAIRating::evaluateText($this->field_value, $this->field_ai_prompt, $this->field_ai_context);
