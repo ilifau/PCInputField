@@ -815,19 +815,18 @@ class ilPCInputFieldPluginGUI extends ilPageComponentPluginGUI
                         $ctpl->setCurrentBlock('submission');
                         $ctpl->setVariable('BUTTON_ID', $name . '_' . $selected_assignment->getExerciseId() . '_' . $selected_assignment->getId());
                         
-                        // Zeige KI-Text am Submit-Button wenn KI aktiviert ist
+                        // Mit/ohne KI wird erst im Bestätigungsdialog gewählt
                         $submit_text = $this->plugin->txt($submit_time_raw ? 're_submit' : 'submit');
-                        if (($a_properties['field_ai_enabled'] ?? '0') === '1' && $this->plugin->getSetting('ai_enabled', '0') === '1') {
-                            $submit_text = $submit_text . ' (KI-Bewertung)';
-                        }
-                        
                         $ctpl->setVariable('VALUE', $submit_text);
                         $ctpl->setVariable('CMD', 'cmd[sendInput]');
                         $ctpl->parseCurrentBlock();
 
                         $ctpl->setCurrentBlock('confirmation');
                         $ctpl->setVariable('NAME', $name);
-                        $ctpl->setVariable('CONFIRMATION_MODAL', $this->getConfirmationModal($name));
+                        $ctpl->setVariable('CONFIRMATION_MODAL', $this->getConfirmationModal(
+                            $name,
+                            ($a_properties['field_ai_enabled'] ?? '0') === '1' && $this->plugin->getSetting('ai_enabled', '0') === '1'
+                        ));
                         $ctpl->parseCurrentBlock();
                     }
 
@@ -1045,7 +1044,7 @@ class ilPCInputFieldPluginGUI extends ilPageComponentPluginGUI
         return $subObj->getLastSubmission();
     }
 
-    protected function getConfirmationModal($name)
+    protected function getConfirmationModal($name, bool $ai_enabled = false)
     {
         require_once 'Services/UIComponent/Modal/classes/class.ilModalGUI.php';
 
@@ -1054,11 +1053,23 @@ class ilPCInputFieldPluginGUI extends ilPageComponentPluginGUI
         $button = ilLinkButton::getInstance();
         $button->setId('pcinfi_send_button');
         $button->setUrl('#');
-        $button->setCaption($this->txt("submit"), false);
+        $button->setCaption($this->txt($ai_enabled ? "submit_with_ai" : "submit"), false);
         $button->setPrimary(true);
         $tpl->setCurrentBlock('buttons');
         $tpl->setVariable('BUTTON', $button->render());
         $tpl->parseCurrentBlock();
+
+        // Studierende dürfen bei KI-Feldern auch ohne KI-Vorbewertung abgeben
+        if ($ai_enabled) {
+            $button = ilLinkButton::getInstance();
+            $button->setId('pcinfi_send_noai_button');
+            $button->setUrl('#');
+            $button->setCaption($this->txt("submit_without_ai"), false);
+            $button->setPrimary(false);
+            $tpl->setCurrentBlock('buttons');
+            $tpl->setVariable('BUTTON', $button->render());
+            $tpl->parseCurrentBlock();
+        }
 
         $button = ilLinkButton::getInstance();
         $button->setId('pcinfi_cancel_button');

@@ -48,6 +48,8 @@ not_yet_evaluated#:#Noch nicht bewertet
 path_to_related_exercise#:#Pfad zur Übung
 submit#:#Einreichen
 re_submit#:#Einreichung aktualisieren
+submit_with_ai#:#Mit KI-Bewertung einreichen
+submit_without_ai#:#Ohne KI-Bewertung einreichen
 submitted#:#Eingereicht
 submit_success#:#Ihre Einreichung wurde übernommen.
 save_on_navigation#:#Möchten Sie Ihre Eingabe zur Bewertung einreichen?

@@ -22,12 +22,17 @@
 <div id="pcinfi_loading_indicator" style="display: none; text-align: center; margin: 20px 0;">
     <div style="display: inline-block; padding: 25px 30px; background: #f8f9fa; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
         <div class="pcinfi-spinner" style="margin: 0 auto 15px;"></div>
-        <div style="font-size: 16px; color: #333; margin-top: 10px;">
-            <strong>Ihre Antwort wird bewertet...</strong>
+        <div class="pcinfi-loading-ai">
+            <div style="font-size: 16px; color: #333; margin-top: 10px;">
+                <strong>Ihre Antwort wird bewertet...</strong>
+            </div>
+            <small style="color: #666; display: block; margin-top: 8px;">
+                KI analysiert Ihre Eingabe. Dies kann einen Moment dauern.
+            </small>
         </div>
-        <small style="color: #666; display: block; margin-top: 8px;">
-            KI analysiert Ihre Eingabe. Dies kann einen Moment dauern.
-        </small>
+        <div class="pcinfi-loading-noai" style="display: none; font-size: 16px; color: #333; margin-top: 10px;">
+            <strong>Ihre Antwort wird eingereicht...</strong>
+        </div>
     </div>
 </div>
 

@@ -52,7 +52,8 @@ il.PCInputField = new function () {
 
 			/*Click on send*/
 			$('input[type="submit"]').click(self.confirm);
-			$('a#pcinfi_send_button').click(self.send);
+			$('a#pcinfi_send_button').click(function (e) { e.preventDefault(); self.send(false); });
+			$('a#pcinfi_send_noai_button').click(function (e) { e.preventDefault(); self.send(true); });
 			$('a#pcinfi_cancel_button').click(self.hideNavigationModal);
 		}
 	}
@@ -223,7 +224,8 @@ il.PCInputField = new function () {
 		$("#pcinfi_" + input_name + "_confirmation").modal('show');
 	}
 
-	this.send = function () {
+	this.send = function (skipAI) {
+		skipAI = (skipAI === true);
 		console.log('[PCInputField] Sending to server:', {
 			field: window.input_name,
 			type: window.input_type,
@@ -233,6 +235,8 @@ il.PCInputField = new function () {
 		});
 
 		// Zeige Ladebalken im Modal
+		$('.pcinfi-loading-ai').toggle(!skipAI);
+		$('.pcinfi-loading-noai').toggle(skipAI);
 		$('#pcinfi_loading_indicator').show();
 		$('#pcinfi_modal_buttons').hide();
 
@@ -254,7 +258,8 @@ il.PCInputField = new function () {
 			type: window.input_type,
 			value: postValue,
 			exercise: window.exercise_id,
-			assignment: window.assignment_id
+			assignment: window.assignment_id,
+			skip_ai: skipAI ? '1' : '0'
 		};
 
 		$.ajax({
