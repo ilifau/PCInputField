@@ -812,18 +812,23 @@ class ilPCInputFieldPluginGUI extends ilPageComponentPluginGUI
                     }
 
                     if ($sendable) {
-                        $ctpl->setCurrentBlock('submission');
-                        $ctpl->setVariable('BUTTON_ID', $name . '_' . $selected_assignment->getExerciseId() . '_' . $selected_assignment->getId());
-                        
-                        // Zeige KI-Text am Submit-Button wenn KI aktiviert ist
-                        $submit_text = $this->plugin->txt($submit_time_raw ? 're_submit' : 'submit');
-                        if (($a_properties['field_ai_enabled'] ?? '0') === '1' && $this->plugin->getSetting('ai_enabled', '0') === '1') {
-                            $submit_text = $submit_text . ' (KI-Bewertung)';
+                        $button_target = $name . '_' . $selected_assignment->getExerciseId() . '_' . $selected_assignment->getId();
+                        $field_ai_active = ($a_properties['field_ai_enabled'] ?? '0') === '1'
+                            && $this->plugin->getSetting('ai_enabled', '0') === '1';
+
+                        // Bei KI-Feldern wählen Studierende direkt am Feld: mit oder ohne KI-Vorbewertung
+                        $buttons = $field_ai_active
+                            ? [['', 'submit_with_ai', '0'], ['_noai', 'submit_without_ai', '1']]
+                            : [['', $submit_time_raw ? 're_submit' : 'submit', '0']];
+                        foreach ($buttons as [$id_suffix, $txt_key, $skip_ai]) {
+                            $ctpl->setCurrentBlock('submission');
+                            $ctpl->setVariable('BUTTON_ID', $button_target . $id_suffix);
+                            $ctpl->setVariable('BUTTON_TARGET', $button_target);
+                            $ctpl->setVariable('SKIP_AI', $skip_ai);
+                            $ctpl->setVariable('VALUE', $this->plugin->txt($txt_key));
+                            $ctpl->setVariable('CMD', 'cmd[sendInput]');
+                            $ctpl->parseCurrentBlock();
                         }
-                        
-                        $ctpl->setVariable('VALUE', $submit_text);
-                        $ctpl->setVariable('CMD', 'cmd[sendInput]');
-                        $ctpl->parseCurrentBlock();
 
                         $ctpl->setCurrentBlock('confirmation');
                         $ctpl->setVariable('NAME', $name);
