@@ -31,7 +31,10 @@ class ilPCInputFieldAIRating
         // Individueller Prompt überschreibt den globalen Admin-Prompt
         $system_prompt = (!empty($custom_prompt)) ? $custom_prompt : $settings->get('pcinfi_ai_prompt', '');
         $max_tokens = (int)$settings->get('pcinfi_max_tokens', 2000);
-        $temperature = (float)$settings->get('pcinfi_ai_temperature', 0.3);
+        // null = Temperatur nicht senden (Modell-Standard verwenden)
+        $temperature = $settings->get('pcinfi_ai_temperature_send', '1') === '1'
+            ? (float)$settings->get('pcinfi_ai_temperature', 0.3)
+            : null;
         $timeout = (int)$settings->get('pcinfi_api_timeout', 60);
 
         error_log('[PCInputField AI] Provider: ' . $ai_provider);
@@ -115,17 +118,21 @@ class ilPCInputFieldAIRating
             )
         );
 
-        // GPT-5 und GPT-4o Modelle verwenden max_completion_tokens statt max_tokens
-        $is_gpt5_model = strpos($model, 'gpt-5') !== false || strpos($model, 'gpt-4o') !== false;
+        // OpenAI (API-Key gesetzt) erwartet max_completion_tokens (max_tokens ist dort veraltet
+        // und wird von Reasoning-Modellen abgelehnt); LM Studio erwartet max_tokens.
+        $use_max_completion_tokens = !empty($api_key);
 
         $data = array(
             'model' => $model,
-            'messages' => $messages,
-            'temperature' => $temperature
+            'messages' => $messages
         );
 
+        if ($temperature !== null) {
+            $data['temperature'] = $temperature;
+        }
+
         // Verwende den richtigen Parameter je nach Modell
-        if ($is_gpt5_model) {
+        if ($use_max_completion_tokens) {
             $data['max_completion_tokens'] = $max_tokens;
         } else {
             $data['max_tokens'] = $max_tokens;

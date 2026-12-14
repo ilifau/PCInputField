@@ -96,14 +96,10 @@ class ilPCInputFieldConfigGUI extends ilPluginConfigGUI
         $openai_key->setSize(60);
         $chatgpt->addSubItem($openai_key);
 
-        $openai_model = new ilSelectInputGUI($this->plugin_object->txt("openai_model"), "openai_model");
+        $openai_model = new ilTextInputGUI($this->plugin_object->txt("openai_model"), "openai_model");
         $openai_model->setInfo($this->plugin_object->txt("openai_model_info"));
-        $openai_model->setOptions([
-            'gpt-5'      => 'GPT-5 (empfohlen)',
-            'gpt-5-mini' => 'GPT-5 Mini (ausgewogen)',
-            'gpt-5-nano' => 'GPT-5 Nano (günstiger, schneller)',
-        ]);
         $openai_model->setValue($this->plugin_object->getSetting('openai_model', 'gpt-5-mini'));
+        $openai_model->setSize(40);
         $chatgpt->addSubItem($openai_model);
 
         $ai_provider->addOption($chatgpt);
@@ -132,7 +128,13 @@ class ilPCInputFieldConfigGUI extends ilPluginConfigGUI
         $temperature->setMinValue(0);
         $temperature->setMaxValue(2);
         $temperature->setDecimals(2);
-        $ai_enabled->addSubItem($temperature);
+
+        // Temperatur nur senden, wenn aktiviert (GPT-5/Reasoning-Modelle lehnen Werte != 1 ab)
+        $temperature_send = new ilCheckboxInputGUI($this->plugin_object->txt("ai_temperature_send"), "ai_temperature_send");
+        $temperature_send->setInfo($this->plugin_object->txt("ai_temperature_send_info"));
+        $temperature_send->setChecked($this->plugin_object->getSetting('ai_temperature_send', '1') === '1');
+        $temperature_send->addSubItem($temperature);
+        $ai_enabled->addSubItem($temperature_send);
 
         // Timeout für API-Calls
         $timeout = new ilNumberInputGUI($this->plugin_object->txt("api_timeout"), "api_timeout");
@@ -179,12 +181,16 @@ class ilPCInputFieldConfigGUI extends ilPluginConfigGUI
 
             // ChatGPT/OpenAI Einstellungen
             $this->plugin_object->setSetting('openai_api_key', $form->getInput('openai_api_key'));
-            $this->plugin_object->setSetting('openai_model', $form->getInput('openai_model'));
+            $openai_model = trim((string) $form->getInput('openai_model'));
+            $this->plugin_object->setSetting('openai_model', $openai_model !== '' ? $openai_model : 'gpt-5-mini');
 
             // Gemeinsame Einstellungen
             $this->plugin_object->setSetting('ai_prompt', $form->getInput('ai_prompt'));
             $this->plugin_object->setSetting('max_tokens', $form->getInput('max_tokens'));
-            $this->plugin_object->setSetting('ai_temperature', $form->getInput('ai_temperature'));
+            $this->plugin_object->setSetting('ai_temperature_send', $form->getInput('ai_temperature_send') ? '1' : '0');
+            if ($form->getInput('ai_temperature_send')) {
+                $this->plugin_object->setSetting('ai_temperature', $form->getInput('ai_temperature'));
+            }
             $this->plugin_object->setSetting('api_timeout', $form->getInput('api_timeout'));
             $this->plugin_object->setSetting('debug_mode', $form->getInput('debug_mode') ? '1' : '0');
 
