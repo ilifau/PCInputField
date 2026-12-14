@@ -15,7 +15,7 @@ class ilPCInputFieldAIRating
      */
     public static function evaluateText($content, $custom_prompt = '', $context = '')
     {
-        error_log('[PCInputField AI] evaluateText() aufgerufen mit: ' . substr($content, 0, 50));
+        error_log('[PCInputField AI] evaluateText() aufgerufen, Länge: ' . strlen((string)$content));
 
         global $DIC;
 
@@ -45,7 +45,7 @@ class ilPCInputFieldAIRating
             $api_key = $settings->get('pcinfi_openai_api_key', '');
             $model = $settings->get('pcinfi_openai_model', 'gpt-5-mini');
 
-            error_log('[PCInputField AI] ChatGPT - Model: ' . $model . ', Key length: ' . strlen($api_key));
+            error_log('[PCInputField AI] ChatGPT - Model: ' . $model);
 
             if (empty($api_key)) {
                 return ['success' => false, 'message' => 'OpenAI API Key ist nicht konfiguriert'];
@@ -153,8 +153,8 @@ class ilPCInputFieldAIRating
             $headers[] = 'Authorization: Bearer ' . $api_key;
         }
 
-        // Debug: Log request data
-        error_log('[PCInputField AI] Request data: ' . json_encode($data));
+        // Keine Inhalte loggen (Antworttexte sind personenbezogen)
+        error_log('[PCInputField AI] Request: model=' . $model . ', messages=' . count($messages));
 
         // cURL Request
         $ch = curl_init();
@@ -178,12 +178,11 @@ class ilPCInputFieldAIRating
 
         curl_close($ch);
 
-        // Debug: Log response
         error_log('[PCInputField AI] HTTP Code: ' . $http_code);
-        error_log('[PCInputField AI] Response: ' . substr($response, 0, 500));
 
         if ($http_code !== 200) {
-            throw new Exception('HTTP Error ' . $http_code . ': ' . $response);
+            // Fehlermeldung des Anbieters gekürzt, damit keine Inhalte durchgereicht werden
+            throw new Exception('HTTP Error ' . $http_code . ': ' . mb_substr((string)$response, 0, 300));
         }
 
         $response_data = json_decode($response, true);
@@ -196,8 +195,8 @@ class ilPCInputFieldAIRating
         error_log('[PCInputField AI] Response structure: ' . json_encode(array_keys($response_data)));
 
         if (!isset($response_data['choices'][0]['message']['content'])) {
-            error_log('[PCInputField AI] Invalid response structure: ' . json_encode($response_data));
-            throw new Exception('Invalid API response structure. Response: ' . json_encode($response_data));
+            error_log('[PCInputField AI] Invalid response structure, keys: ' . json_encode(array_keys($response_data)));
+            throw new Exception('Invalid API response structure');
         }
 
         $ai_response = $response_data['choices'][0]['message']['content'];

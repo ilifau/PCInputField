@@ -153,8 +153,7 @@ class ilPCInputFieldValue
                     '[PCInputField] Saving value: ' . 
                     'context=' . $this->context_type . ':' . $this->context_id . 
                     ', user=' . $this->user_id . 
-                    ', field=' . $this->field_name . 
-                    ', value=' . substr($this->field_value ?? '', 0, 100)
+                    ', field=' . $this->field_name
                 );
             } catch (Exception $e) {
                 // Logger nicht verfügbar, ignorieren
