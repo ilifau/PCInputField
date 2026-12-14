@@ -239,6 +239,14 @@ il.PCInputField = new function () {
 		$('#pcinfi_loading_indicator').show();
 		$('#pcinfi_modal_buttons').hide();
 
+		// Ladehinweis am Feld anzeigen und Buttons sperren (kein Doppel-Abschicken)
+		var container = window.field.parent();
+		var loadingBox = container.find('.pcinfi-submit-loading');
+		loadingBox.find('.pcinfi-submit-loading-ai').toggle(!skipAI);
+		loadingBox.find('.pcinfi-submit-loading-noai').toggle(skipAI);
+		loadingBox.show();
+		container.find('input[type="submit"]').prop('disabled', true);
+
 		// show loader
 		self.savings++;
 		window.field.parent().find('.pcinfi-loader').css('visibility', 'visible');
@@ -306,6 +314,8 @@ il.PCInputField = new function () {
 				});
 
 				// Verstecke Ladebalken und zeige Buttons wieder bei Fehler
+				loadingBox.hide();
+				container.find('input[type="submit"]').prop('disabled', false);
 				$('#pcinfi_loading_indicator').hide();
 				$('#pcinfi_modal_buttons').show();
 
