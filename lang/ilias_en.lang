@@ -48,6 +48,8 @@ not_yet_evaluated#:#Not yet Evaluated
 path_to_related_exercise#:#Path to Related Exercise
 submit#:#Submit
 re_submit#:#Re-Submit
+submit_with_ai#:#Submit with AI rating
+submit_without_ai#:#Submit without AI rating
 submitted#:#Submitted
 submit_success#:#Your submission is saved.
 save_on_navigation#:#Do you want to send your input for being assessed?

@@ -138,7 +138,9 @@ il.PCInputField = new function () {
 
 	this.confirm = function (send_button) {
 		//Get name of input, and data to send it to the exercise
-		var input = send_button.target.id;
+		// data-target = fieldname_exerciseID_assignmentID (bei KI-Feldern gibt es zwei Buttons)
+		var input = $(send_button.target).attr('data-target') || send_button.target.id;
+		var skipAI = $(send_button.target).attr('data-skip-ai') === '1';
 		
 		console.log('[PCInputField] Button clicked, ID:', input);
 		
@@ -218,10 +220,11 @@ il.PCInputField = new function () {
 				break;
 		}
 
-		self.send();
+		self.send(skipAI);
 	}
 
-	this.send = function () {
+	this.send = function (skipAI) {
+		skipAI = (skipAI === true);
 		console.log('[PCInputField] Sending to server:', {
 			field: window.input_name,
 			type: window.input_type,
@@ -231,6 +234,8 @@ il.PCInputField = new function () {
 		});
 
 		// Zeige Ladebalken im Modal
+		$('.pcinfi-loading-ai').toggle(!skipAI);
+		$('.pcinfi-loading-noai').toggle(skipAI);
 		$('#pcinfi_loading_indicator').show();
 		$('#pcinfi_modal_buttons').hide();
 
@@ -252,7 +257,8 @@ il.PCInputField = new function () {
 			type: window.input_type,
 			value: postValue,
 			exercise: window.exercise_id,
-			assignment: window.assignment_id
+			assignment: window.assignment_id,
+			skip_ai: skipAI ? '1' : '0'
 		};
 
 		$.ajax({

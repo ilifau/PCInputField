@@ -94,6 +94,11 @@ class ilPCInputFieldService
         $select_type   = $_GET['select_type'] ?? self::SELECT_SINGLE;
 
         $field_ai_enabled = $this->getFieldAIEnabled($field_name);
+        // Studierende können die KI-Vorbewertung abwählen (nur abschalten, nie einschalten)
+        $ai_skipped_by_user = $field_ai_enabled && ($_POST['skip_ai'] ?? '0') === '1';
+        if ($ai_skipped_by_user) {
+            $field_ai_enabled = false;
+        }
         $field_ai_prompt  = $this->getFieldAIPrompt();
         $field_ai_context = $this->getFieldAIContext();
 
@@ -105,6 +110,7 @@ class ilPCInputFieldService
             return $this->respondJSON(500, ['status' => 500, 'message' => 'Init failed: ilPCInputFieldSend is null']);
         }
         $sendObj->field_ai_enabled  = $field_ai_enabled;
+        $sendObj->ai_skipped_by_user = $ai_skipped_by_user;
         $sendObj->field_ai_prompt   = $field_ai_prompt;
         $sendObj->field_ai_context  = $field_ai_context;
 

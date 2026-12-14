@@ -64,6 +64,12 @@ class ilPCInputFieldSend
     public $field_ai_enabled = false;
 
     /**
+     * Student hat bewusst ohne KI-Vorbewertung abgegeben
+     * @var boolean
+     */
+    public $ai_skipped_by_user = false;
+
+    /**
      * Individueller KI-Prompt für dieses Feld (überschreibt den globalen Admin-Prompt wenn gesetzt)
      * @var string
      */
@@ -171,6 +177,11 @@ class ilPCInputFieldSend
         $DIC->logger()->root()->info('[PCInputField] KI-Bewertung Ergebnis: success=' . ($ai_result['success'] ? 'YES' : 'NO'));
         
         $this->setAIFeedback($assignment, $this->user_id, $ai_result);
+    } elseif ($this->ai_skipped_by_user) {
+        global $DIC;
+        $DIC->logger()->root()->info('[PCInputField] KI-Bewertung vom Studierenden abgewählt');
+        // Alte KI-Bewertung passt nicht mehr zur neuen Abgabe
+        $this->clearAIFeedback($assignment, $this->user_id);
     } else {
         global $DIC;
         $DIC->logger()->root()->info('[PCInputField] KI-Bewertung ÜBERSPRUNGEN (field_ai_enabled=false)');
@@ -234,6 +245,41 @@ class ilPCInputFieldSend
     }
 
 
+
+    /**
+     * Entferne eine frühere KI-Vorbewertung aus u_comment.
+     * Text unterhalb von "--- Platz für Dozenten-Feedback ---" bleibt erhalten.
+     */
+    private function clearAIFeedback($assignment, $user_id)
+    {
+        global $ilDB, $DIC;
+        try {
+            $ass_id = (int)$assignment->getId();
+            $res = $ilDB->queryF(
+                "SELECT u_comment FROM exc_mem_ass_status WHERE ass_id = %s AND usr_id = %s",
+                ['integer', 'integer'],
+                [$ass_id, $user_id]
+            );
+            $row = $ilDB->fetchAssoc($res);
+            $comment = (string)($row['u_comment'] ?? '');
+            if (strpos($comment, '=== KI-VORBEWERTUNG ===') === false) {
+                return; // kein KI-Feedback vorhanden
+            }
+
+            $separator = '--- Platz für Dozenten-Feedback ---';
+            $pos = strpos($comment, $separator);
+            $remaining = ($pos !== false) ? trim(substr($comment, $pos + strlen($separator))) : '';
+
+            $ilDB->manipulateF(
+                "UPDATE exc_mem_ass_status SET u_comment = %s WHERE ass_id = %s AND usr_id = %s",
+                ['text', 'integer', 'integer'],
+                [$remaining, $ass_id, $user_id]
+            );
+            $DIC->logger()->info("Alte KI-Bewertung entfernt (ass_id={$ass_id}, usr_id={$user_id})");
+        } catch (Throwable $e) {
+            $DIC->logger()->error('Fehler beim Entfernen des KI-Feedbacks: ' . $e->getMessage());
+        }
+    }
 
     /**
      * Erstelle Feedback-Text aus KI-Bewertung
