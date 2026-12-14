@@ -69,13 +69,15 @@ ai_provider_chatgpt_info#:#Nutzt die OpenAI ChatGPT API (kostenpflichtig, Intern
 openai_api_key#:#OpenAI API Key
 openai_api_key_info#:#Ihr OpenAI API-Schlüssel (erhältlich unter https://platform.openai.com/api-keys)
 openai_model#:#ChatGPT Modell
-openai_model_info#:#Welches OpenAI Modell soll verwendet werden? GPT-4o-mini ist am günstigsten.
+openai_model_info#:#Modell-ID der OpenAI API, frei eintragbar (z.B. gpt-5-mini, gpt-5, gpt-5-nano oder neuere Modelle). Gültige IDs: platform.openai.com/docs/models
 ai_prompt#:#KI Bewertungs-Prompt
 ai_prompt_info#:#Systemprompt für die KI-Bewertung. Verwenden Sie {answer} als Platzhalter für die Studenten-Antwort.
 max_tokens#:#Maximale Token-Anzahl
 max_tokens_info#:#Maximale Anzahl der Tokens in der KI-Antwort (empfohlen: 2000)
 ai_temperature#:#Temperature
 ai_temperature_info#:#Kreativität der KI-Antworten (0.0 = deterministisch, 2.0 = sehr kreativ, empfohlen: 0.3)
+ai_temperature_send#:#Temperatur mitsenden
+ai_temperature_send_info#:#Deaktivieren, wenn das Modell keine eigene Temperatur akzeptiert (z.B. GPT-5-Modelle, die nur den Standardwert erlauben). Dann wird der Modell-Standard verwendet.
 api_timeout#:#API Timeout (Sekunden)
 api_timeout_info#:#Maximale Wartezeit für KI-API-Antworten in Sekunden (empfohlen: 60)
 debug_mode#:#Debug-Modus aktivieren
